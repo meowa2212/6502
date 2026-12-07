@@ -12,6 +12,15 @@ reset:
     ldx #$ff
     txs
 
+    ldy #$20    ; reset delay for the lcd to stabilize
+d1:
+    ldx #$FF
+d2:
+    dex
+    bne d2
+    dey
+    bne d1
+
     lda #%11111111 ; set all portb pins to output
     sta DDRB
     lda #%11100000 ; set top 3 pins to output
@@ -37,17 +46,19 @@ print:
 loop:
     jmp loop ; infinite loop to keep the program running
 
-message: .asciiz "  Siema mordo,                             Co u ciebie?"
+message: .asciiz "A"
 
 lcd_wait:
     pha
     lda #%00000000 ; Port B is input
     sta DDRB
+    nop
 lcd_busy:
     lda #RW
     sta PORTA
     lda #(RW | E)
     sta PORTA
+    lda PORTB      ; dummy read
     lda PORTB
     and #%10000000 ; getting only the bit we care about
     bne lcd_busy
@@ -56,6 +67,7 @@ lcd_busy:
     sta PORTA
     lda #%11111111 ; Port B is output
     sta DDRB
+    nop
     pla
     rts
 
@@ -66,17 +78,21 @@ lcd_instruction:
     sta PORTA
     lda #E         ; set E bit to send instruction
     sta PORTA
+    nop
+    nop
     lda #0         ; clear RS/RW/E bits
     sta PORTA
     rts
 
 print_char:
-    jsr lcd_busy   ; waiting until busy flag is off
+    jsr lcd_wait   ; waiting until busy flag is off
     sta PORTB
     lda #RS
     sta PORTA
     lda #(RS | E)
     sta PORTA
+    nop
+    nop
     lda #RS
     sta PORTA
     rts

@@ -7,10 +7,23 @@ It expects the Arduino to request data in a specific format:
 - The Arduino sends 'S' to request the start of data transfer.
 - The Arduino sends 'R' to request the next byte of data.
 - The program sends bytes one by one until all data is sent.
+
+for automatic MacOS port detection set the port to "auto"
 '''
 import sys
 import serial
 import time
+import glob
+
+def auto_detect_mac_port():
+    # Look for common Arduino serial ports on macOS
+    ports = glob.glob('/dev/cu.usb*')
+    if not ports:
+        print("No Arduino-style serial ports detected on macOS.")
+        sys.exit(1)
+    # pick the first one
+    print(f"Auto-detected serial port: {ports[0]}")
+    return ports[0]
 
 def readfile(path):
     # Reads a binary file and returns its contents as a bytes object.
@@ -73,6 +86,9 @@ def main():
     
     path = sys.argv[1]
     target_serial_port = sys.argv[2]
+
+    if target_serial_port.lower() == "auto":
+        target_serial_port = auto_detect_mac_port()
 
     bytearr = readfile(path)
     total = len(bytearr)

@@ -7,7 +7,7 @@ reset:
     lda #$50
     sta $6000
 
-loop:
+loop:    
     ror
     sta $6000
     jmp loop
